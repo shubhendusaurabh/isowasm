@@ -1,0 +1,40 @@
+name: Release
+
+# Push a tag vX.Y.Z (matching Cargo.toml and package.json) to build, test and publish
+# the wasm build as a GitHub release: an npm tarball plus the raw files.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen-cli@0.2.130
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sudo apt-get install -y p7zip-full binaryen
+      - run: cargo test
+      - run: ./build.sh
+      - run: npm test
+      - name: Pack
+        id: pack
+        run: echo "tarball=$(node scripts/pack.mjs)" >> "$GITHUB_OUTPUT"
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd pkg && sha256sum "$(basename '${{ steps.pack.outputs.tarball }}')" isowasm.js isowasm.d.ts isowasm_bg.wasm > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes \
+            "${{ steps.pack.outputs.tarball }}" isowasm.js isowasm.d.ts isowasm_bg.wasm SHA256SUMS

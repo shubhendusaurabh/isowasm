@@ -11,6 +11,16 @@ pure Rust ISO library.
 - **Bootable images:** El Torito BIOS (no emulation, floppy, hard disk) and UEFI entries, with an optional boot info table
 - **Small:** about 400 KB of WASM, no dependencies at runtime
 
+## Install
+
+Each release has the built package as an npm tarball (the repo does not commit `pkg/`):
+
+```sh
+npm install https://github.com/shubhendusaurabh/isowasm/releases/download/v0.1.0/isowasm-0.1.0.tgz
+```
+
+Then `import init, { buildIsoToHandle } from 'isowasm'`; the wasm file is `isowasm/isowasm_bg.wasm`.
+
 ## Using the library
 
 Build it (see [Development](#development)), then use `pkg/` as an ES module.
@@ -122,6 +132,12 @@ vendored copy and the `[patch]` section in `Cargo.toml` can be removed.
 
 Streaming uses hadris-iso's `unstable-streaming` feature, which is outside its
 semver guarantees, so the version is pinned.
+
+## Releasing
+
+Bump `version` in `Cargo.toml` and `package.json`, commit, then push a tag `vX.Y.Z`. The
+Release workflow builds, tests, packs (`npm run pack`) and publishes the release with the
+tarball, the raw files and `SHA256SUMS`.
 
 ## License
 
