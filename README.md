@@ -11,6 +11,11 @@ pure Rust ISO library.
 - **Bootable images:** El Torito BIOS (no emulation, floppy, hard disk) and UEFI entries, with an optional boot info table
 - **Small:** about 400 KB of WASM, no dependencies at runtime
 
+## Used by
+
+- [unziper.com: create ISO images online](https://unziper.com/compress/iso), and
+  [convert archives to ISO](https://unziper.com/convert/iso), in the browser with no upload.
+
 ## Install
 
 Each release has the built package as an npm tarball (the repo does not commit `pkg/`):
